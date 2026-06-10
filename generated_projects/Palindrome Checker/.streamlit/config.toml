@@ -1,0 +1,32 @@
+[server]
+# Run Streamlit in headless mode (appropriate for deployed environments)
+headless = true
+# Bind to all network interfaces to allow remote access in containerized environments
+address = "0.0.0.0"
+# Default port for Streamlit apps
+port = 8501
+# Disable CORS to simplify use behind proper reverse proxies in production;
+# ensure your deployment environment secures access appropriately.
+enableCORS = false
+# Compress websocket traffic to reduce bandwidth usage
+enableWebsocketCompression = true
+# Do not re-run the app automatically on file save in production
+runOnSave = false
+# Maximum upload size (in MB) for file uploads via the app
+maxUploadSize = 50
+
+[browser]
+# Disable anonymous usage statistics collection
+gatherUsageStats = false
+
+[logger]
+# Keep log level at info for production; adjust to "debug" during troubleshooting
+level = "info"
+
+[theme]
+# A simple, accessible theme suitable for production UIs
+primaryColor = "#4B8BBE"
+backgroundColor = "#F7F9FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#262730"
+font = "sans serif"
