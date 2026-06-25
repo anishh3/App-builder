@@ -19,7 +19,7 @@ def pm_agent(state):
     Format:
 
     {{
-    "app_name": "",
+    "app_name": "", Use a concise name without spaces or special characters.
     "description": "",
     "language": "",
     "features": []

@@ -1,2 +1,4 @@
-generated_projects\
+generated_projects/
+.vscode/
 .env
+__pycache__/
