@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import uuid
+from services.tasks import generate_project_task
 
 # Add project root to Python path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -13,30 +14,13 @@ mcp = FastMCP("AI Project Builder")
 
 
 @mcp.tool()
-def generate_project(prompt: str) -> str:
-    """
-    Generate a software project from a natural language prompt.
-    """
-    import uuid
+def generate_project(prompt: str):
 
-    thread_id = str(uuid.uuid4())
-    graph = build_graph()
-
-    result = graph.invoke(
-        {
-            "user_request": prompt
-        },
-        config={
-            "configurable": {
-                "thread_id": thread_id
-            }
-        }
-    )
+    task = generate_project_task.delay(prompt)
 
     return {
-        "status": "success",
-        "thread_id": thread_id,
-        "project_path": result["project_path"]
+        "job_id": task.id,
+        "status": "submitted"
     }
 
 
