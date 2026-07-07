@@ -1,19 +1,19 @@
-from fastapi import FastAPI
+# from fastapi import FastAPI
 
-from graph.workflow import build_graph
+# from graph.workflow import build_graph
 
-app = FastAPI()
+# app = FastAPI()
 
-graph = build_graph()
+# graph = build_graph()
 
 
-@app.post("/generate")
-def generate(request: dict):
+# @app.post("/generate")
+# def generate(request: dict):
 
-    result = graph.invoke(
-        {
-            "user_request": request["prompt"]
-        }
-    )
+#     result = graph.invoke(
+#         {
+#             "user_request": request["prompt"]
+#         }
+#     )
 
-    return result
+#     return result
