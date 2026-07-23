@@ -7,7 +7,7 @@ def generate_project_task(self, prompt: str):
 
     print(f"Task {self.request.id} started")
 
-    result = generate_project(prompt)
+    result = generate_project(prompt, task=self)
 
     print(f"Task {self.request.id} completed")
 

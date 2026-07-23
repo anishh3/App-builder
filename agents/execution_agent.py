@@ -1,8 +1,13 @@
 import subprocess
+import time
+import requests
 from typing import Any, Dict
 
+STREAMLIT_PORT = 8501
+STARTUP_TIMEOUT = 30  # seconds
 
-def execution_agent(state: Dict[str, Any]) -> Dict[str, str]:
+
+def execution_agent(state: Dict[str, Any]) -> Dict[str, Any]:
 
     project_path = state["project_path"]
 
@@ -11,63 +16,81 @@ def execution_agent(state: Dict[str, Any]) -> Dict[str, str]:
     print("=" * 80)
 
     process = subprocess.Popen(
-        ["streamlit", "run", "app.py"],
+        [
+            "streamlit",
+            "run",
+            "app.py",
+            "--server.port",
+            str(STREAMLIT_PORT),
+        ],
         cwd=project_path,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
     )
 
-    try:
-        stdout, stderr = process.communicate(timeout=10)
+    start = time.time()
 
-    except subprocess.TimeoutExpired:
+    while time.time() - start < STARTUP_TIMEOUT:
 
-        print("Application is still running after 10 seconds.")
+        # Did the process crash?
+        if process.poll() is not None:
 
-        process.terminate()
+            stderr = process.stderr.read() if process.stderr else ""
+            stdout = process.stdout.read() if process.stdout else ""
 
+            print("\nAPPLICATION CRASHED")
+            print("=" * 80)
+            print(stderr)
+
+            return {
+                "execution_status": "failed",
+                "execution_output": stdout,
+                "error_logs": stderr,
+            }
+
+        # Is Streamlit accepting connections?
         try:
-            stdout, stderr = process.communicate(timeout=5)
 
-        except subprocess.TimeoutExpired:
+            response = requests.get(
+                f"http://localhost:{STREAMLIT_PORT}",
+                timeout=2,
+            )
 
-            process.kill()
+            if response.status_code < 500:
 
-            stdout, stderr = process.communicate()
+                print("\nAPPLICATION STARTED SUCCESSFULLY")
+                print("=" * 80)
+                print(
+                    f"URL : http://localhost:{STREAMLIT_PORT}"
+                )
 
-    stdout = stdout or ""
-    stderr = stderr or ""
+                return {
+                    "execution_status": "success",
+                    "execution_output": f"http://localhost:{STREAMLIT_PORT}",
+                    "error_logs": "",
+                }
 
-    print("\nSTDOUT")
+        except requests.exceptions.RequestException:
+            pass
+
+        time.sleep(1)
+
+    print("\nAPPLICATION FAILED TO START")
     print("=" * 80)
-    print(stdout)
 
-    print("\nSTDERR")
-    print("=" * 80)
-    print(stderr)
+    process.terminate()
 
-    error_detected = any(
-        keyword in stderr
-        for keyword in [
-            "Traceback",
-            "Exception",
-            "Error",
-            "ModuleNotFoundError",
-            "ImportError",
-            "TypeError",
-            "ValueError",
-            "AttributeError",
-            "StreamlitAPIException",
-        ]
-    )
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+
+    stderr = process.stderr.read() if process.stderr else ""
+    stdout = process.stdout.read() if process.stdout else ""
 
     return {
-        "execution_status": (
-            "failed"
-            if error_detected
-            else "success"
-        ),
+        "execution_status": "failed",
         "execution_output": stdout,
-        "error_logs": stderr,
+        "error_logs": f"Application failed to start within {STARTUP_TIMEOUT} seconds.\n\n{stderr}",
     }
