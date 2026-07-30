@@ -10,7 +10,7 @@ def developer_agent(state):
     requirements = state["requirements"]
     architecture = state["architecture"]
     project_path = state["project_path"]
-
+    generated_files = {}
     for file_name in architecture["files"]:
 
         prompt = f"""
@@ -50,5 +50,6 @@ def developer_agent(state):
         print(content[:500])
 
     return {
-        "status": "completed"
+        "status": "completed",
+        "generated_files": generated_files
     }

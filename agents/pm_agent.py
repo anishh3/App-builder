@@ -3,7 +3,6 @@ import json
 import re
 
 
-
 def pm_agent(state):
 
     llm = get_llm()
@@ -19,13 +18,14 @@ def pm_agent(state):
     Format:
 
     {{
-    "app_name": "", Use a concise name without spaces or special characters.
-    "description": "",
-    "language": "",
-    "features": []
+        "app_name": "", 
+        "description": "",
+        "language": "",
+        "features": []
     }}
 
-    Do not add any features not explicitly requested.
+    - "app_name" should be a concise name without spaces or special characters.
+    - Do not add any features that were not explicitly requested.
     """
 
     response = llm.invoke(prompt)
@@ -35,12 +35,16 @@ def pm_agent(state):
     content = content.replace("```json", "")
     content = content.replace("```", "")
     content = content.strip()
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("PM AGENT OUTPUT")
-    print("="*80)
+    print("=" * 80)
     print(content)
-    print("="*80)
+    print("=" * 80)
 
     return {
-        "requirements": response.content
+        "requirements": content,
+        "retry_count": 0,
+        "debug_info": None,
+        "fixed_files": {},
     }
