@@ -1,18 +1,19 @@
 from langgraph.graph import END
 
-from graph.state import BuilderState
-
 MAX_RETRIES = 3
 
 
-def route_after_execution(state: BuilderState):
+def route_after_execution(state):
 
-    execution_result = state["execution_result"]
-
-    if execution_result["status"] == "success":
+    if state["log_analysis"]["status"] == "success":
         return END
 
     if state["retry_count"] >= MAX_RETRIES:
+
+        print("\n" + "=" * 80)
+        print("MAXIMUM DEBUG RETRIES REACHED")
+        print("=" * 80)
+
         return END
 
-    return "debugger"
+    return "developer"
