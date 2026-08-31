@@ -1,11 +1,20 @@
-# App Builder
+# Streamlit App Builder
 
-Turn a one-line prompt into a runnable Streamlit app. A multi-agent pipeline built on
+Turn a one-line prompt into a running Streamlit app. A multi-agent pipeline built on
 **LangGraph** plans, writes, executes, and — if the generated app is broken — debugs and
 retries its own output, without a human in the loop.
 
+> **Scope:** this builds **Streamlit apps only**. Every generated project is a single-file
+> Python/Streamlit script — that's a deliberate, hardcoded constraint of the execution and
+> debugging pipeline (see [Scope and honest limitations](#scope-and-honest-limitations)),
+> not a temporary limitation waiting to be lifted.
+
 ```
-"build me a mock weather checker"  ─────►  running Streamlit app
+"build a personal expense tracker with category breakdown, monthly
+ spending charts, and CSV export"
+                    │
+                    ▼
+        a running Streamlit app, generated and debugged end-to-end
 ```
 
 ## How it works
