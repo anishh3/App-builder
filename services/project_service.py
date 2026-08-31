@@ -2,6 +2,8 @@ import uuid
 
 from graph.workflow import build_graph
 
+MAX_RETRIES = 3
+
 graph = build_graph()
 
 
@@ -15,43 +17,58 @@ def generate_project(user_request: str, task=None):
         }
     }
 
-    progress_map = {
-        "pm": 20,
-        "architect": 40,
-        "writer": 60,
-        "developer": 80,
-        "execution": 100,
-    }
-
     for event in graph.stream(
         {
             "user_request": user_request
         },
-        config=config
+        config=config,
     ):
 
-        print("=" * 80)
+        print("\n" + "=" * 80)
         print(event)
 
         node = next(iter(event))
 
+        snapshot = graph.get_state(config)
+
+        retry_count = snapshot.values.get("retry_count", 0)
+
+        if retry_count == 0:
+            phase = "project_generation"
+        else:
+            phase = "debug_retry"
+
         print(f"Completed : {node}")
 
         if task:
+
             task.update_state(
                 state="PROGRESS",
                 meta={
+                    "phase": phase,
                     "current_agent": node,
-                    "progress": progress_map[node]
-                }
+                    "retry": retry_count,
+                    "max_retries": MAX_RETRIES,
+                },
             )
 
-    # Retrieve the latest checkpointed state
     snapshot = graph.get_state(config)
 
-    print("=" * 80)
+    print("\n" + "=" * 80)
     print("FINAL STATE")
     print("=" * 80)
     print(snapshot.values)
+
+    if task:
+
+        task.update_state(
+            state="SUCCESS",
+            meta={
+                "phase": "completed",
+                "current_agent": "completed",
+                "retry": snapshot.values.get("retry_count", 0),
+                "max_retries": MAX_RETRIES,
+            },
+        )
 
     return snapshot.values

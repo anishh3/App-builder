@@ -13,6 +13,7 @@ def developer_agent(state):
 
     generated_files = state.get("generated_files", {})
     log_analysis = state.get("log_analysis", {})
+    retry_count = state.get("retry_count", 0)
 
     print("\n" + "=" * 80)
     print("DEVELOPER AGENT")
@@ -43,6 +44,8 @@ def developer_agent(state):
     else:
 
         files_to_generate = log_analysis["files"]
+
+        retry_count += 1
 
     for file_info in files_to_generate:
 
@@ -160,5 +163,6 @@ Rules:
         print(content[:500])
 
     return {
-        "generated_files": generated_files
+        "generated_files": generated_files,
+        "retry_count": retry_count,
     }
