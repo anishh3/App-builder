@@ -52,13 +52,12 @@ inspectable and resumable, not just a fire-and-forget script.
 
 ## Screenshots
 
-<!--
-Add your own screenshots here — run the app locally (see below), then drop PNGs into
-docs/screenshots/ with these filenames:
--->
+![Build in progress](docs/screenshots/build_in_progress.png)
+*A build in progress: the pipeline streams its current stage (PM → Architect → Writer →
+Developer → Execution → Log Analyzer) live into the chat.*
 
-![Chat UI](docs/screenshots/ui_chat.png)
-*The chat UI: submit a prompt, watch the build progress live, and open the resulting app.*
+![Chat UI](docs/screenshots/ui_chat_empty.png)
+*The chat UI: past sessions persist in the sidebar, each resumable at any time.*
 
 ![API docs](docs/screenshots/api_docs.png)
 *Auto-generated FastAPI docs for the `/generate`, `/status`, and `/events` endpoints.*
